@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+
+}
+
+model User {
+  id           String    @id @map("UserId") @default(uuid())
+  firstName    String    @map("FirstName")
+  lastName     String    @map("LastName")
+  username     String    @map("Username") @unique
+  emailAddress String    @map("EmailAddress") @unique
+  isDeleted    Boolean   @map("IsDeleted") @default(false)
+  dateJoined   DateTime  @map("DateJoined") @default(now())
+  lastUpdate   DateTime  @map("LastUpdate") @updatedAt
+
+  notes      Notes[]    @relation("UserNotes")
+
+  @@map("Users")
+}
+
+model Notes {
+  id          String    @id @map("NotesId") @default(uuid())
+  title       String    @map("NotesTitle")
+  description String    @map("NotesDescription")
+  isDeleted   Boolean   @default(false) @map("IsDeleted")
+  isCompleted Boolean   @default(false) @map("IsCompleted")
+  createdAt   DateTime  @default(now()) @map("CreatedAt")
+  updatedAt   DateTime  @updatedAt @map("UpdatedAt")
+
+  userId      String    @map("UserId")
+  User        User      @relation(fields: [userId], references: [id], name: "UserNotes")
+
+  @@map("Notes")
+}
