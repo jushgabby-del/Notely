@@ -5,7 +5,8 @@
 import { type Request, type Response } from 'express';
 import { PrismaClient } from '@prisma/client';  
 import bcrypt from 'bcryptjs';
-const prisma = new PrismaClient();
+import prisma from "../config/prisma.ts"
+
 
 export const getUserProfile = async (req: Request, res: Response) => {      
     try {

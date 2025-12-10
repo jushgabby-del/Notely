@@ -2,8 +2,8 @@ import { type Request, type Response } from "express";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import  {PrismaClient } from "@prisma/client";
+import prisma from "../config/prisma.ts"
 
-const client = new PrismaClient();
 
 //  REGISTER User
 export const register = async (req: Request, res: Response) => {
@@ -12,7 +12,7 @@ export const register = async (req: Request, res: Response) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    await client.user.create({
+    await prisma.user.create({
       data: {
         firstName,
         lastName,
@@ -33,7 +33,7 @@ export const register = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
   try {
     const { identifier, password } = req.body;        
-    const user = await client.user.findUnique({
+    const user = await prisma.user.findUnique({
         where: { 
           OR: [{userName: identifier }, {emailAddress: identifier}]
          }

@@ -1,14 +1,15 @@
 import { type Request, type Response } from 'express';
 import { PrismaClient } from '@prisma/client';
+import prisma from "../config/prisma.ts"
 
-const client = new PrismaClient();
+
 
 
 export const createNotes = async (req: Request, res: Response) => {
   try {
     const { title, description } = req.body;
 
-    await client.notes.create({
+    await prisma.notes.create({
       data: {
         title,
         description,
@@ -25,7 +26,7 @@ export const createNotes = async (req: Request, res: Response) => {
 
 export const getNotes = async (req: Request, res: Response) => {
   try {
-    const notes = await client.notes.findMany({
+    const notes = await prisma.notes.findMany({
       where: {
         userId: req.user.id,
         isDeleted: false,
@@ -36,11 +37,11 @@ export const getNotes = async (req: Request, res: Response) => {
   } catch (error) {
     res.status(500).send('Error retrieving notes');
   },
- export const getSingleNotes = async (req: Request, res: Response) => {
+ export const getEntry = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
-    const notes = await client.notes.findFirst({
+    const notes = await prisma.notes.findFirst({
       where: { id: Number(id) },
     });
 
@@ -86,60 +87,10 @@ export const updateNotes = async (req: Request, res: Response) => {
 };
 
 
-export const completeNotes = async (req: Request, res: Response) => {
-  try { 
-    const { id } = req.params;
-
-    const notes = await client.notes.updateMany({
-      where: {
-        id: Number(id),
-        userId: req.user.id,
-        isDeleted: false,
-      },
-      data: {
-        isCompleted: true,
-      },
-    });
-
-    if (notes.count === 0) {
-      return res.status(404).send('notes not found or not authorized');
-    }
-
-    res
-      .status(200)
-      .json({ message: 'notes marked as completed successfully' });
-  } catch (error) {
-    res.status(500).send('Error marking notes as completed');
-  }
-};
 
 
-export const incompleteNotes = async (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
 
-    const notes = await client.notes.updateMany({
-      where: {
-        id: Number(id),
-        userId: req.user.id,
-        isDeleted: false,
-      },
-      data: {
-        isCompleted: false,
-      },
-    });
 
-    if (notes.count === 0) {
-      return res.status(404).send('notes not found or not authorized');
-    }
-
-    res
-      .status(200)
-      .json({ message: 'notes marked as incomplete successfully' });
-  } catch (error) {
-    res.status(500).send('Error marking notes as incomplete');
-  }
-};
 
 
 export const deleteNotes = async (req: Request, res: Response) => {

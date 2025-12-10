@@ -24,8 +24,7 @@ import {
   deleteNotes,
   restoreNotes,
   getTrashedNotes,
-  completeNotes,
-  incompleteNotes
+  
 } from './controllers/notes.ts';
 
 import  validateNotesDetails from './middlewares/validateNotesDetails.ts';
@@ -39,12 +38,12 @@ import {
 } from './controllers/user.ts';
 
 // CORS
-app.use(
-  cors({
-    origin: ["http://localhost:5173"],
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
-  })
-);
+//app.use(
+  //cors({
+   // origin: ["http://localhost:50001"],
+   // methods: ["GET", "POST", "PUT", "PATCH", "DELETE"]
+ // })
+//);
 
 dotenv.config();
 
@@ -68,8 +67,7 @@ app.post('/notes', verifyToken, validateNotesDetails, createNotes);
 app.get('/notes', verifyToken, getNotes);
 app.get('/notes/trash', verifyToken, getTrashedNotes);
 app.get('/notes/:id', verifyToken, getSingleNotes);
-app.patch('/notes/complete/:id', verifyToken, completeNotes);
-app.patch('/notes/incomplete/:id', verifyToken, incompleteNotes);
+
 app.patch('/notes/update/:id', verifyToken, validateNotesDetails, updateNotes);
 app.patch('/notes/restore/:id', verifyToken, restoreNotes);
 app.delete('/notes/:id', verifyToken, deleteNotes);
